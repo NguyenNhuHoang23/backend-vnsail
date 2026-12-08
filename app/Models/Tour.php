@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class Tour extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'slug',
+        'bay',
+        'pickup',
+        'price',
+        'seed',
+        'prompt',
+        'duration',
+        'sea_route',
+        'category',
+        'rating',
+        'cabins',
+        'available_seats',
+        'reviews',
+        'overview',
+        'cover_image',
+        'gallery_images',
+        'amenities',
+        'types',
+        'activities',
+        'highlights',
+        'included',
+        'excluded',
+        'facilities',
+        'itinerary_2d1n',
+        'itinerary_3d2n',
+        'rooms',
+        'faqs',
+        'is_published',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'price' => 'integer',
+            'seed' => 'integer',
+            'rating' => 'integer',
+            'cabins' => 'integer',
+            'available_seats' => 'integer',
+            'reviews' => 'integer',
+            'gallery_images' => 'array',
+            'amenities' => 'array',
+            'types' => 'array',
+            'activities' => 'array',
+            'highlights' => 'array',
+            'included' => 'array',
+            'excluded' => 'array',
+            'facilities' => 'array',
+            'itinerary_2d1n' => 'array',
+            'itinerary_3d2n' => 'array',
+            'rooms' => 'array',
+            'faqs' => 'array',
+            'is_published' => 'boolean',
+        ];
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->is_published && (int) $this->available_seats > 0;
+    }
+
+    public function seatsNeededForBooking(int $adults, int $children = 0): int
+    {
+        return max(0, $adults) + max(0, $children);
+    }
+
+    /**
+     * Decrement remaining seats for a booking. Closes the tour when seats hit 0.
+     */
+    public function consumeSeats(int $seats): void
+    {
+        $seats = max(0, $seats);
+        $remaining = max(0, (int) $this->available_seats - $seats);
+
+        $this->available_seats = $remaining;
+        if ($remaining <= 0) {
+            $this->is_published = false;
+            $this->available_seats = 0;
+        }
+        $this->save();
+    }
+
+    public static function makeSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name);
+        $slug = $base;
+        $i = 2;
+
+        while (
+            static::query()
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->where('slug', $slug)
+                ->exists()
+        ) {
+            $slug = "{$base}-{$i}";
+            $i++;
+        }
+
+        return $slug;
+    }
+}
