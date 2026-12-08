@@ -26,6 +26,9 @@ class ContactSettingRequest extends FormRequest
             'offices.*.addresses' => ['nullable', 'array'],
             'offices.*.addresses.*.line' => ['required', 'string', 'max:500'],
             'offices.*.addresses.*.phone' => ['nullable', 'string', 'max:50'],
+            'payment_methods' => ['nullable', 'array', 'max:24'],
+            'payment_methods.*.name' => ['required', 'string', 'max:80'],
+            'payment_methods.*.image_url' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

@@ -15,12 +15,33 @@ class ContactSetting extends Model
         'instagram_url',
         'tiktok_url',
         'offices',
+        'payment_methods',
     ];
 
     protected function casts(): array
     {
         return [
             'offices' => 'array',
+            'payment_methods' => 'array',
+        ];
+    }
+
+    /**
+     * @return list<array{name: string, image_url: string|null}>
+     */
+    public static function defaultPaymentMethods(): array
+    {
+        return [
+            ['name' => 'PayPal', 'image_url' => null],
+            ['name' => 'Mastercard', 'image_url' => null],
+            ['name' => 'Visa', 'image_url' => null],
+            ['name' => 'Amex', 'image_url' => null],
+            ['name' => 'Discover', 'image_url' => null],
+            ['name' => 'JCB', 'image_url' => null],
+            ['name' => 'UnionPay', 'image_url' => null],
+            ['name' => 'G Pay', 'image_url' => null],
+            ['name' => 'Apple Pay', 'image_url' => null],
+            ['name' => 'Klarna', 'image_url' => null],
         ];
     }
 
@@ -28,6 +49,11 @@ class ContactSetting extends Model
     {
         $setting = static::query()->first();
         if ($setting) {
+            if (! is_array($setting->payment_methods) || $setting->payment_methods === []) {
+                $setting->payment_methods = static::defaultPaymentMethods();
+                $setting->save();
+            }
+
             return $setting;
         }
 
@@ -63,6 +89,7 @@ class ContactSetting extends Model
                     ],
                 ],
             ],
+            'payment_methods' => static::defaultPaymentMethods(),
         ]);
     }
 }

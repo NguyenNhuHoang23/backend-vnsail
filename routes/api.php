@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminBookingController;
 use App\Http\Controllers\Api\AdminCategoryController;
 use App\Http\Controllers\Api\AdminContactController;
-use App\Http\Controllers\Api\AdminContactSubmissionController;
 use App\Http\Controllers\Api\AdminDestinationController;
 use App\Http\Controllers\Api\AdminHomeController;
 use App\Http\Controllers\Api\AdminNewsController;
@@ -40,7 +39,10 @@ Route::get('/home', [HomeController::class, 'show']);
 Route::get('/about', [AboutController::class, 'show']);
 
 Route::post('/bookings/checkout', [BookingController::class, 'checkout']);
-Route::post('/contacts', [ContactSubmissionController::class, 'store']);
+Route::post('/bookings/check', [BookingController::class, 'check'])
+    ->middleware('throttle:booking-check');
+Route::post('/contacts', [ContactSubmissionController::class, 'store'])
+    ->middleware('throttle:contact-submit');
 
 Route::match(['get', 'post'], '/payments/onepay/return', [OnePayController::class, 'return']);
 Route::match(['get', 'post'], '/payments/onepay/ipn', [OnePayController::class, 'ipn']);
@@ -70,12 +72,11 @@ Route::prefix('admin')->group(function () {
         Route::put('/about', [AdminAboutController::class, 'update']);
 
         Route::get('/bookings', [AdminBookingController::class, 'index']);
+        Route::post('/bookings/delete-many', [AdminBookingController::class, 'destroyMany']);
+        Route::delete('/bookings/all', [AdminBookingController::class, 'destroyAll']);
         Route::get('/bookings/{booking}', [AdminBookingController::class, 'show']);
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus']);
-
-        Route::get('/contacts', [AdminContactSubmissionController::class, 'index']);
-        Route::get('/contacts/{contact}', [AdminContactSubmissionController::class, 'show']);
-        Route::patch('/contacts/{contact}/status', [AdminContactSubmissionController::class, 'updateStatus']);
+        Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy']);
     });
 });
 

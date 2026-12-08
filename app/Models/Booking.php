@@ -34,6 +34,7 @@ class Booking extends Model
         'messenger',
         'total_price',
         'status',
+        'type',
         'payment_method',
         'payment_ref',
         'payment_txn_no',

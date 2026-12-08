@@ -26,6 +26,10 @@ class AdminAboutController extends Controller
             'hero_title' => $data['hero_title'] ?? $about->hero_title,
             'hero_subtitle' => $data['hero_subtitle'] ?? $about->hero_subtitle,
             'hero_image' => $data['hero_image'] ?? null,
+            'hero_media_type' => ($data['hero_media_type'] ?? 'image') === 'video' ? 'video' : 'image',
+            'hero_video_url' => isset($data['hero_video_url'])
+                ? (trim((string) $data['hero_video_url']) ?: null)
+                : null,
             'about_block' => $this->mergeBlock($defaults['about_block'], $data['about_block'] ?? []),
             'love_block' => $this->mergeBlock($defaults['love_block'], $data['love_block'] ?? []),
             'mission' => $this->mergeBlock($defaults['mission'], $data['mission'] ?? []),

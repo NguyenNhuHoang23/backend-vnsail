@@ -22,6 +22,7 @@ class StoreContactRequest extends FormRequest
             'phone' => ['required', 'string', 'max:50'],
             'message' => ['nullable', 'string', 'max:5000'],
             'source' => ['nullable', 'string', 'max:100'],
+            'website' => ['nullable', 'string', 'max:255'], // honeypot
             'status' => ['prohibited'],
         ];
     }

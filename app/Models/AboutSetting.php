@@ -10,6 +10,8 @@ class AboutSetting extends Model
         'hero_title',
         'hero_subtitle',
         'hero_image',
+        'hero_media_type',
+        'hero_video_url',
         'about_block',
         'love_block',
         'mission',
@@ -44,6 +46,8 @@ class AboutSetting extends Model
             'hero_title' => 'We are VNSAILS',
             'hero_subtitle' => 'Unlock the Magic of Halong Bay We Guide the Way!',
             'hero_image' => '/img/destinationBg32.webp',
+            'hero_media_type' => 'image',
+            'hero_video_url' => null,
             'about_block' => [
                 'title' => 'About us',
                 'badge' => 'All VNSAILS About',

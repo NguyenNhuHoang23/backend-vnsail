@@ -44,6 +44,7 @@ class StoreBookingRequest extends FormRequest
             'dropoff_address' => ['required', 'string', 'max:255'],
             'messenger' => ['nullable', 'string', 'max:5000'],
             'total_price' => ['nullable', 'integer', 'min:0'],
+            'website' => ['nullable', 'string', 'max:255'], // honeypot
             'status' => ['prohibited'],
         ];
     }

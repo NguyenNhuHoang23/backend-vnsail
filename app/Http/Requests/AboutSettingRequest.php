@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AboutSettingRequest extends FormRequest
 {
@@ -17,6 +18,8 @@ class AboutSettingRequest extends FormRequest
             'hero_title' => ['nullable', 'string', 'max:255'],
             'hero_subtitle' => ['nullable', 'string', 'max:500'],
             'hero_image' => ['nullable', 'string', 'max:1000'],
+            'hero_media_type' => ['nullable', 'string', Rule::in(['image', 'video'])],
+            'hero_video_url' => ['nullable', 'string', 'max:1000'],
             'about_block' => ['nullable', 'array'],
             'love_block' => ['nullable', 'array'],
             'mission' => ['nullable', 'array'],

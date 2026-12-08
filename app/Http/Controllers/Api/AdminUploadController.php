@@ -14,7 +14,7 @@ class AdminUploadController extends Controller
         $request->validate([
             'images' => ['required', 'array', 'min:1', 'max:12'],
             'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
-            'folder' => ['nullable', 'string', Rule::in(['tours', 'categories', 'news', 'destinations', 'home', 'about'])],
+            'folder' => ['nullable', 'string', Rule::in(['tours', 'categories', 'news', 'destinations', 'home', 'about', 'contact'])],
 
 
 

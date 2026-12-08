@@ -30,6 +30,7 @@ class AdminContactController extends Controller
             'instagram_url' => $data['instagram_url'] ?? null,
             'tiktok_url' => $data['tiktok_url'] ?? null,
             'offices' => $this->normalizeOffices($data['offices'] ?? []),
+            'payment_methods' => $this->normalizePaymentMethods($data['payment_methods'] ?? []),
         ]);
 
         return response()->json([
@@ -89,6 +90,34 @@ class AdminContactController extends Controller
             $normalized[] = [
                 'city' => $city,
                 'addresses' => $addresses,
+            ];
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @param  array<int, mixed>  $methods
+     * @return list<array{name: string, image_url: string|null}>
+     */
+    private function normalizePaymentMethods(array $methods): array
+    {
+        $normalized = [];
+
+        foreach ($methods as $method) {
+            if (! is_array($method)) {
+                continue;
+            }
+
+            $name = trim((string) ($method['name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+
+            $image = trim((string) ($method['image_url'] ?? ''));
+            $normalized[] = [
+                'name' => $name,
+                'image_url' => $image !== '' ? $image : null,
             ];
         }
 

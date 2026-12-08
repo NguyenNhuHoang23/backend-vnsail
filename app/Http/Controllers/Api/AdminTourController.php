@@ -89,6 +89,7 @@ class AdminTourController extends Controller
 
         $data['cover_image'] = $data['cover_image'] ?? null;
         $data['gallery_images'] = $data['gallery_images'] ?? [];
+        $data['map_image'] = $data['map_image'] ?? null;
         $data['amenities'] = $data['amenities'] ?? [];
         $data['types'] = $data['types'] ?? [];
         $data['activities'] = $data['activities'] ?? [];

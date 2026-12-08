@@ -51,4 +51,38 @@ class AdminBookingController extends Controller
             'booking' => $booking->fresh()->load('tour:id,name,slug'),
         ]);
     }
+
+    public function destroy(Booking $booking): JsonResponse
+    {
+        $booking->delete();
+
+        return response()->json([
+            'message' => 'Booking deleted successfully',
+        ]);
+    }
+
+    public function destroyMany(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $deleted = Booking::query()->whereIn('id', $data['ids'])->delete();
+
+        return response()->json([
+            'message' => 'Bookings deleted successfully',
+            'deleted' => $deleted,
+        ]);
+    }
+
+    public function destroyAll(): JsonResponse
+    {
+        $deleted = Booking::query()->delete();
+
+        return response()->json([
+            'message' => 'All bookings deleted successfully',
+            'deleted' => $deleted,
+        ]);
+    }
 }

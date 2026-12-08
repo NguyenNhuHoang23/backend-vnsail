@@ -198,6 +198,7 @@ class OnePayController extends Controller
         $data['children'] = (int) ($data['children'] ?? 0);
         $data['infants'] = (int) ($data['infants'] ?? 0);
         $data['status'] = 'confirmed';
+        $data['type'] = 'booking';
         $data['payment_method'] = 'onepay';
         $data['payment_ref'] = $session->merch_txn_ref;
         $data['payment_txn_no'] = isset($params['vpc_TransactionNo'])

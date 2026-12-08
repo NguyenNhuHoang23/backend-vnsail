@@ -28,6 +28,7 @@ class Tour extends Model
         'overview',
         'cover_image',
         'gallery_images',
+        'map_image',
         'amenities',
         'types',
         'activities',

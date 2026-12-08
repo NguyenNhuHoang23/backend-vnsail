@@ -40,6 +40,7 @@ class TourRequest extends FormRequest
             'cover_image' => ['nullable', 'string', 'max:1000'],
             'gallery_images' => ['nullable', 'array'],
             'gallery_images.*' => ['string', 'max:1000'],
+            'map_image' => ['nullable', 'string', 'max:1000'],
             'amenities' => ['nullable', 'array'],
             'amenities.*' => ['string', 'max:255'],
             'types' => ['nullable', 'array'],
