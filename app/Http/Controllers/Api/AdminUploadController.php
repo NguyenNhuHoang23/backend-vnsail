@@ -33,4 +33,32 @@ class AdminUploadController extends Controller
             'urls' => $urls,
         ]);
     }
+
+    public function videos(Request $request): JsonResponse
+    {
+        $request->validate([
+            'videos' => ['required', 'array', 'min:1', 'max:3'],
+            'videos.*' => [
+                'required',
+                'file',
+                'mimetypes:video/mp4,video/webm,video/quicktime',
+                'mimes:mp4,webm,mov',
+                'max:51200', // 50MB — short clips only
+            ],
+            'folder' => ['nullable', 'string', Rule::in(['home', 'about'])],
+        ]);
+
+        $folder = $request->input('folder', 'home');
+        $urls = [];
+
+        foreach ($request->file('videos', []) as $file) {
+            $path = $file->store($folder.'/videos', 'public');
+            $urls[] = '/storage/'.$path;
+        }
+
+        return response()->json([
+            'message' => 'Upload successful',
+            'urls' => $urls,
+        ]);
+    }
 }

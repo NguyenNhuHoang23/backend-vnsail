@@ -25,6 +25,10 @@ class AdminHomeController extends Controller
         $home->update([
             'hero_title' => $data['hero_title'] ?? $home->hero_title,
             'hero_image' => $data['hero_image'] ?? null,
+            'hero_media_type' => ($data['hero_media_type'] ?? 'image') === 'video' ? 'video' : 'image',
+            'hero_video_url' => isset($data['hero_video_url'])
+                ? (trim((string) $data['hero_video_url']) ?: null)
+                : null,
             'trust_items' => array_values(array_filter(
                 array_map('trim', $data['trust_items'] ?? []),
                 fn ($v) => $v !== '',

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class HomeSettingRequest extends FormRequest
 {
@@ -16,6 +17,8 @@ class HomeSettingRequest extends FormRequest
         return [
             'hero_title' => ['nullable', 'string', 'max:500'],
             'hero_image' => ['nullable', 'string', 'max:1000'],
+            'hero_media_type' => ['nullable', 'string', Rule::in(['image', 'video'])],
+            'hero_video_url' => ['nullable', 'string', 'max:1000'],
             'trust_items' => ['nullable', 'array'],
             'trust_items.*' => ['string', 'max:255'],
             'sections' => ['nullable', 'array'],

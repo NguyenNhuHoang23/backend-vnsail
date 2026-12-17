@@ -9,6 +9,8 @@ class HomeSetting extends Model
     protected $fillable = [
         'hero_title',
         'hero_image',
+        'hero_media_type',
+        'hero_video_url',
         'trust_items',
         'sections',
         'packages',
@@ -35,6 +37,8 @@ class HomeSetting extends Model
         return [
             'hero_title' => 'Emerald Waters of the Gulf of Tonkin, Booking all cruise with best price here',
             'hero_image' => '/img/destinationBg32.webp',
+            'hero_media_type' => 'image',
+            'hero_video_url' => null,
             'trust_items' => [
                 'Money Back Guarantee',
                 'Best Price Guaranteed',

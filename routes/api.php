@@ -57,6 +57,7 @@ Route::prefix('admin')->group(function () {
         Route::put('/password', [AdminAuthController::class, 'changePassword']);
 
         Route::post('/uploads/images', [AdminUploadController::class, 'images']);
+        Route::post('/uploads/videos', [AdminUploadController::class, 'videos']);
         Route::apiResource('tours', AdminTourController::class);
         Route::apiResource('categories', AdminCategoryController::class);
         Route::apiResource('news', AdminNewsController::class);
