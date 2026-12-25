@@ -83,8 +83,16 @@ class TourSeeder extends Seeder
                 'Bar',
                 'Spa',
             ],
-            'itinerary_2d1n' => $tour['itinerary_2d1n'] ?? $this->defaultItinerary2d1n($bay),
-            'itinerary_3d2n' => $tour['itinerary_3d2n'] ?? $this->defaultItinerary3d2n($bay),
+            'itinerary_2d1n' => $tour['itinerary_2d1n'] ?? (
+                ($tour['duration'] ?? 'Overnight Tour') === 'Day tour'
+                    ? $this->defaultItineraryDay($bay)
+                    : $this->defaultItinerary2d1n($bay)
+            ),
+            'itinerary_3d2n' => $tour['itinerary_3d2n'] ?? (
+                ($tour['duration'] ?? 'Overnight Tour') === 'Day tour'
+                    ? []
+                    : $this->defaultItinerary3d2n($bay)
+            ),
             'rooms' => $tour['rooms'] ?? $this->defaultRooms($base),
             'faqs' => $tour['faqs'] ?? $this->defaultFaqs(),
             'is_published' => $tour['is_published'] ?? true,
@@ -413,6 +421,14 @@ class TourSeeder extends Seeder
                 'amenities' => ['Balcony'],
             ],
         ];
+    }
+
+    /**
+     * @return list<array{title: string, items: list<string>}>
+     */
+    private function defaultItineraryDay(string $bay): array
+    {
+        return \App\Models\Tour::defaultDayTourItinerary($bay);
     }
 
     /**

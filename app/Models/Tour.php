@@ -73,6 +73,69 @@ class Tour extends Model
         return $this->is_published && (int) $this->available_seats > 0;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    public function toPublicArray(): array
+    {
+        $payload = $this->toArray();
+
+        if ($this->duration === 'Day tour') {
+            $payload['itinerary_2d1n'] = self::normalizeDayTourItinerary(
+                is_array($this->itinerary_2d1n) ? $this->itinerary_2d1n : [],
+                (string) $this->bay,
+            );
+            $payload['itinerary_3d2n'] = [];
+        }
+
+        return $payload;
+    }
+
+    /**
+     * @param  list<array{title?: string, items?: list<string>}>  $days
+     * @return list<array{title: string, items: list<string>}>
+     */
+    public static function normalizeDayTourItinerary(array $days, string $bay): array
+    {
+        $overnight = count($days) > 1;
+        foreach ($days as $day) {
+            if (preg_match('/DAY\s*[2-9]/i', (string) ($day['title'] ?? ''))) {
+                $overnight = true;
+                break;
+            }
+        }
+
+        if (! $overnight && count($days) === 1) {
+            return [[
+                'title' => (string) ($days[0]['title'] ?? 'DAY TOUR'),
+                'items' => array_values(array_filter(array_map('strval', $days[0]['items'] ?? []))),
+            ]];
+        }
+
+        return self::defaultDayTourItinerary($bay);
+    }
+
+    /**
+     * @return list<array{title: string, items: list<string>}>
+     */
+    public static function defaultDayTourItinerary(string $bay): array
+    {
+        $place = trim($bay) !== '' ? $bay : 'the bay';
+
+        return [[
+            'title' => 'DAY TOUR: HANOI - '.strtoupper($place),
+            'items' => [
+                '07:45-08:30 | Our bus will pick you up from your hotel in Hanoi Old Quarters.',
+                '11:45 – 12:00 | Boarding – enjoy welcome drink, cruise briefing and safety instructions.',
+                '12:30 – 13:30 | Lunch while cruising towards the bay.',
+                '13:30 – 15:30 | Cruise through quiet scenic areas of '.$place.'.',
+                '15:30 | Visit a renowned cave, or join kayaking / swimming if weather permits.',
+                '16:30 | Return to the pier and wait for transfer back.',
+                '20:00 – 20:30 | Drop-off at your hotel in Hanoi Old Quarters.',
+            ],
+        ]];
+    }
+
     public function seatsNeededForBooking(int $adults, int $children = 0): int
     {
         return max(0, $adults) + max(0, $children);

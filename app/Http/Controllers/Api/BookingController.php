@@ -58,6 +58,8 @@ class BookingController extends Controller
                 $data['tour_name'] = $data['tour_name'] ?? $tour->name;
             }
 
+            $data['total_price'] = $this->calculateTotalPrice($tour, $data);
+
             return Booking::query()->create($data);
         });
 
@@ -79,9 +81,7 @@ class BookingController extends Controller
         $data['children'] = (int) ($data['children'] ?? 0);
         $data['infants'] = (int) ($data['infants'] ?? 0);
 
-        $amountUsd = max(1, (int) ($data['total_price'] ?? 0));
-
-        $session = DB::transaction(function () use ($data, $amountUsd) {
+        $session = DB::transaction(function () use ($data) {
             $tour = null;
 
             if (! empty($data['tour_id'])) {
@@ -124,6 +124,9 @@ class BookingController extends Controller
                 }
             }
 
+            $amountUsd = max(1, $this->calculateTotalPrice($tour, $data));
+            $data['total_price'] = $amountUsd;
+
             return $this->onePay->createPaymentSession($data, $amountUsd);
         });
 
@@ -139,6 +142,65 @@ class BookingController extends Controller
             'amount_usd' => $session->amount_usd,
             'amount_vnd' => $session->amount_vnd,
         ]);
+    }
+
+    /**
+     * Cabin/tour prices are USD per person. Charge paying guests (adults + children).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function calculateTotalPrice(?Tour $tour, array $data): int
+    {
+        $payingPax = max(1, (int) ($data['adults'] ?? 0) + (int) ($data['children'] ?? 0));
+        $fallback = (int) ($tour?->price ?? 0);
+
+        $catalog = [];
+        foreach (($tour?->rooms ?? []) as $room) {
+            if (! is_array($room)) {
+                continue;
+            }
+            $id = (string) ($room['id'] ?? '');
+            if ($id === '') {
+                continue;
+            }
+            $catalog[$id] = $room;
+        }
+
+        $selected = is_array($data['rooms'] ?? null) ? $data['rooms'] : [];
+        if ($selected === []) {
+            return max(0, $fallback * $payingPax);
+        }
+
+        $remaining = $payingPax;
+        $total = 0;
+        $lastPrice = $fallback;
+
+        foreach ($selected as $room) {
+            if (! is_array($room)) {
+                continue;
+            }
+
+            $id = (string) ($room['id'] ?? '');
+            $qty = max(0, (int) ($room['qty'] ?? 0));
+            if ($qty < 1) {
+                continue;
+            }
+
+            $source = $id !== '' && isset($catalog[$id]) ? $catalog[$id] : $room;
+            $price = (int) ($source['price'] ?? $fallback);
+            $pax = max(1, (int) ($source['pax'] ?? 1));
+            $slots = $qty * $pax;
+            $charged = min($remaining, $slots);
+            $total += $charged * $price;
+            $remaining -= $charged;
+            $lastPrice = $price;
+        }
+
+        if ($remaining > 0) {
+            $total += $remaining * $lastPrice;
+        }
+
+        return max(0, $total);
     }
 
     private function sendCheckMails(Booking $booking): void

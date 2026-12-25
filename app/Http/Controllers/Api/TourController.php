@@ -100,8 +100,12 @@ class TourController extends Controller
         };
 
         $perPage = min(100, max(1, (int) $request->query('per_page', 20)));
+        $page = $query->paginate($perPage);
+        $page->setCollection(
+            $page->getCollection()->map(fn (Tour $tour) => $tour->toPublicArray()),
+        );
 
-        return response()->json($query->paginate($perPage));
+        return response()->json($page);
     }
 
     public function show(string $slug): JsonResponse
@@ -125,8 +129,8 @@ class TourController extends Controller
             ->get();
 
         return response()->json([
-            'tour' => $tour,
-            'related' => $related,
+            'tour' => $tour->toPublicArray(),
+            'related' => $related->map(fn (Tour $item) => $item->toPublicArray())->values(),
         ]);
     }
 
